@@ -37,10 +37,10 @@ Berdasarkan pemeriksaan langsung pada CLI mesin pengembangan:
 
 | Komponen Tooling | Versi Terdeteksi | Status Kesiapan | Catatan Evaluasi Teknis |
 |---|---|---|---|
-| **PHP Runtime** | PHP 8.5.6 (cli) NTS MSVC 2022 x64 | **READY** | Memenuhi spesifikasi modern Laravel 11/12. OPcache aktif. |
-| **Dependency Manager** | Composer 2.9.5 | **READY** | Siap untuk inisialisasi package Laravel dan dependensi terkait. |
-| **PostgreSQL Client / Service** | `psql` CLI tidak berada di system PATH | **ACTION REQUIRED** | PostgreSQL service perlu dikonfigurasi pada environment lokal / driver `pdo_pgsql` perlu diverifikasi pada PHP runtime untuk Fase 1. |
-| **Git Version Control** | Git terpasang | **READY** | Repositori terinisialisasi bersih tanpa file sampah atau kredensial bocor. |
+| **PHP Runtime** | PHP 8.5.6 (cli) NTS MSVC 2022 x64 | **READY** | Memenuhi spesifikasi modern Laravel 12. OPcache aktif. |
+| **Dependency Manager** | Composer 2.9.5 | **READY** | Framework Laravel 12.73.0 berhasil diinisialisasi. |
+| **PostgreSQL Service** | Service PostgreSQL x64 port 5432, driver `pdo_pgsql` aktif | **READY** | Database `infor_arsip_dev` dan `infor_arsip_testing` berhasil dibuat dan termigrasi 100%. |
+| **Git Version Control** | Git terpasang | **READY** | Repositori terinisialisasi bersih, tracking branch `master`. |
 
 ### 2.3. Ekstensi PHP yang Diwajibkan untuk Infor-Arsip
 Untuk menjalankan seluruh fungsi Infor-Arsip sesuai `PONDASI`, ekstensi PHP berikut wajib dipastikan aktif:

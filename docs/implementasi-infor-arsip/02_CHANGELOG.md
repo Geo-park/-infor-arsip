@@ -231,3 +231,52 @@ Berikut rancangan struktur tabel PostgreSQL yang ditetapkan untuk implementasi p
 - Setiap migrasi skema tabel PostgreSQL wajib menyertakan fungsi `down()` yang konsisten dan teruji.
 - Tidak ada operasi pengubahan data yang bersifat destruktif terhadap database MBKM Fakultas.
 - Seluruh perancangan diuji melalui unit test dan feature test terisolasi sebelum masuk ke tahap integrasi staging.
+
+---
+
+## 6. REALISASI IMPLEMENTASI KODE SUMBER FASE 1 (23 NOVEMBER 2026)
+
+### A. Kerangka Kerja & Basis Data
+1. Inisialisasi framework **Laravel 12.73.0** dengan runtime PHP 8.5.6.
+2. Konfigurasi driver PostgreSQL pada `.env` (`infor_arsip_dev`) dan `phpunit.xml` / `.env.testing` (`infor_arsip_testing`).
+3. Pembuatan dan eksekusi 8 migration inti:
+   - `0001_01_01_000000_create_users_table.php` (Tabel `users` dengan UUID PK, `is_active`, `last_login_at`, serta `sessions` UUID compatibility).
+   - `2026_11_23_000001_create_integrated_applications_table.php` (Kredensial MBKM terenkripsi/hash).
+   - `2026_11_23_000002_create_documents_table.php` (Master dokumen final `surat_magang`).
+   - `2026_11_23_000003_create_document_approvals_table.php` (Metadata approval Kaprodi 1:1).
+   - `2026_11_23_000004_create_issuance_attempts_table.php` (State machine penerbitan).
+   - `2026_11_23_000005_create_webhook_deliveries_table.php` (Distribusi webhook dan retry).
+   - `2026_11_23_000006_create_audit_logs_table.php` (Audit log append-only).
+   - `2026_11_23_000007_create_security_events_table.php` (Deteksi insiden keamanan).
+
+### B. Domain Models & Enums
+1. Dibuat 5 PHP Enums:
+   - `App\Enums\DocumentType` (`surat_magang`)
+   - `App\Enums\DocumentStatus` (`issued`, `revoked`)
+   - `App\Enums\IssuanceState` (`received`, `processing`, `issued`, `failed`, `unknown`)
+   - `App\Enums\WebhookState` (`pending`, `delivered`, `retrying`, `failed`)
+   - `App\Enums\SecuritySeverity` (`low`, `medium`, `high`, `critical`)
+2. Dibuat 8 Model Eloquent:
+   - `User`: Enforce single-admin limit via `booted()` event listener.
+   - `IntegratedApplication`: Helper `verifyApiKey()`, `setApiKey()`, `setWebhookSecret()`, `getDecryptedWebhookSecret()`.
+   - `Document`: Enforce immutable archive via deletion blocker, scope queries `issued` / `revoked`, method `revoke()`.
+   - `DocumentApproval`: Relasi 1:1 dengan `Document`.
+   - `IssuanceAttempt`: State machine transitions (`markProcessing`, `markIssued`, `markFailed`, `markUnknown`).
+   - `WebhookDelivery`: State tracking and retry count.
+   - `AuditLog`: Append-only enforcement via update & delete blockers.
+   - `SecurityEvent`: Incident tracking.
+
+### C. Services & CLI Commands
+1. `App\Services\AuditService`: Pencatatan log terstruktur dengan sanitasi otomatis terhadap kata sandi dan token rahasia.
+2. `App\Services\AdminService`: Pengelolaan provisioning akun Admin tunggal dan penegakan rate limiting login.
+3. `App\Services\IntegratedApplicationService`: Pengelolaan kredensial MBKM, verifikasi token SHA-256, dan rotasi/pencabutan kunci.
+4. `App\Services\DocumentStorageService`: Isolasi private disk (`serve => false`), sanitasi path terhadap directory traversal, dan komputasi SHA-256.
+5. `App\Console\Commands\ProvisionAdminCommand` (`infor-arsip:provision-admin`).
+6. `App\Console\Commands\SetupMbkmAppCommand` (`infor-arsip:setup-mbkm`).
+
+### D. Private Storage Isolation
+1. Dikonfigurasi `config/filesystems.php` dengan `'serve' => false` pada disk `local` dan `private`.
+2. Dibuat direktori:
+   - `storage/app/private/staging/`
+   - `storage/app/private/documents/final/`
+   masing-masing dilindungi dengan berkas `.gitignore`.

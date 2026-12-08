@@ -103,6 +103,11 @@ class Document extends Model
         return $this->hasOne(DocumentApproval::class, 'document_id');
     }
 
+    public function documentApproval(): HasOne
+    {
+        return $this->hasOne(DocumentApproval::class, 'document_id');
+    }
+
     public function issuanceAttempts(): HasMany
     {
         return $this->hasMany(IssuanceAttempt::class, 'document_id');

@@ -1,66 +1,59 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Infor-Arsip
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Infor-Arsip adalah sistem backend otoritas penerbitan, pengesahan, dan penyimpanan arsip digital resmi berbasis **Laravel 12** dan **PostgreSQL**, yang terintegrasi secara aman dengan sistem akademik seperti **MBKM Fakultas**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Arsitektur & Teknologi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Framework:** Laravel 12.x
+- **Bahasa:** PHP 8.2+
+- **Database:** PostgreSQL 15+ (Pemisahan database ketat; MBKM menggunakan MySQL, Infor-Arsip menggunakan PostgreSQL)
+- **Kredensial Antar-Sistem:** Bearer API Key (tersimpan sebagai hash SHA-256)
+- **Penyimpanan Berkas:** Local Private Storage (`storage/app/private/`) dengan penamaan acak berbasis UUID
+- **Validasi Integritas:** SHA-256 Binary Hash & Magic Bytes `%PDF-`
+- **Kontrol Konkurensi:** Idempotensi berbasis header `Idempotency-Key` (UUIDv4) dan database unique composite locking
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Status Fase Pengembangan
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- [x] **Fase 1 — Fondasi & Skema Database** (14 Tests Passed, 44 Assertions)
+  - Skema PostgreSQL terisolasi (`documents`, `issuance_attempts`, `verification_tokens`, `integrated_applications`, `audit_logs`).
+  - Strict Foreign Key constraints, UUID Primary Keys, dan enkripsi kredensial.
+- [x] **Fase 2 — Integrasi API Service-to-Service** (18 Tests Passed, 49 Assertions)
+  - Endpoint `POST /api/v1/documents/issue` (IA-01) menerima preliminary PDF `surat_magang` dan merespons `202 Accepted`.
+  - Endpoint `GET /api/v1/documents/by-idempotency/{key}/status` untuk pelacakan transaksi.
+  - Verifikasi silang out-of-band ke MBKM (`POST /api/v1/infor-arsip/verify-approval`).
+  - Manajemen state machine antrean queue: `received` -> `processing` -> `verification` / `failed` / `unknown`.
+- [ ] **Fase 3 — Generasi QR Code & Stamping PDF Final** (Next Stage)
+  - Pengesahan digital QR code menggantikan tanda tangan visual Kaprodi.
+  - Penyimpanan PDF resmi dan pengiriman notifikasi Webhook.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Dokumentasi Teknis
 
-## Laravel Sponsors
+Dokumentasi arsitektur dan implementasi tersimpan pada direktori `docs/implementasi-infor-arsip/`:
+- [`01_AUDIT_FONDASI.md`](docs/implementasi-infor-arsip/01_AUDIT_FONDASI.md) — Audit fondasi sistem awal.
+- [`02_CHANGELOG.md`](docs/implementasi-infor-arsip/02_CHANGELOG.md) — Riwayat perubahan fondasi Fase 1.
+- [`03_HASIL_TESTING.md`](docs/implementasi-infor-arsip/03_HASIL_TESTING.md) — Hasil pengujian unit Fase 1.
+- [`04_KONTRAK_API.md`](docs/implementasi-infor-arsip/04_KONTRAK_API.md) — Spesifikasi kontrak integrasi API.
+- [`05_STATUS_IMPLEMENTASI.md`](docs/implementasi-infor-arsip/05_STATUS_IMPLEMENTASI.md) — Status kesiapan modul.
+- [`06_ERD_DATABASE.md`](docs/implementasi-infor-arsip/06_ERD_DATABASE.md) — Rancangan skema dan relasi PostgreSQL.
+- [`08_AUDIT_AWAL_FASE_2.md`](docs/implementasi-infor-arsip/08_AUDIT_AWAL_FASE_2.md) — Laporan audit kesiapan Fase 2.
+- [`09_LAPORAN_IMPLEMENTASI_FASE_2.md`](docs/implementasi-infor-arsip/09_LAPORAN_IMPLEMENTASI_FASE_2.md) — Laporan komprehensif implementasi dan hasil testing Fase 2.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Menjalankan Pengujian
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Jalankan rangkaian pengujian otomatis menggunakan PHPUnit/Pest:
+```bash
+# Menjalankan seluruh test suite
+php artisan test
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Menjalankan pengujian khusus Fase 2
+php artisan test --filter=Phase2ApiIntegrationTest
+```
+Semua 34 pengujian (93 assertions) dirancang terisolasi tanpa memerlukan dependensi external live server.

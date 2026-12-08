@@ -18,11 +18,13 @@ class IssuanceAttempt extends Model
     public $incrementing = false;
 
     protected $fillable = [
+        'id',
         'application_id',
         'source_document_id',
         'approval_ref',
         'idempotency_key',
         'request_fingerprint',
+        'payload',
         'document_id',
         'state',
         'failure_code',
@@ -34,6 +36,7 @@ class IssuanceAttempt extends Model
     {
         return [
             'state' => IssuanceState::class,
+            'payload' => 'array',
             'failed_at' => 'datetime',
         ];
     }

@@ -25,7 +25,7 @@ class IntegratedApplicationService
         if (!$app) {
             $app = new IntegratedApplication([
                 'code' => 'mbkm',
-                'name' => 'Sistem Informasi MBKM Fakultas',
+                'name' => 'LINTAS',
                 'is_active' => true,
             ]);
         }

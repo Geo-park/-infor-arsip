@@ -67,6 +67,17 @@ class DocumentStorageService
     }
 
     /**
+     * Store official final PDF into persistent private documents storage.
+     */
+    public function storeFinalPdf(string $documentId, string $binaryContents): string
+    {
+        $path = $this->getFinalDocumentPath($documentId);
+        $this->disk()->put($path, $binaryContents);
+
+        return $path;
+    }
+
+    /**
      * Delete temporary staging file.
      */
     public function deleteStagingPdf(string $attemptId): bool
